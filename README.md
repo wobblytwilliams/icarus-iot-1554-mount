@@ -16,7 +16,25 @@ Use the files in `print/` at 100% in millimetres. Print one of each in its suppl
 | 04_deck.stl | Top plate with blind sockets underneath, cable notch, PCB clips, antenna pads and four tall lid stops. |
 | 05_keeper.stl | Removable end stop. Print flat and stand it upright with its 22 mm side across the slot. |
 
-Suggested starting settings are PETG, 0.4 mm nozzle, 0.15–0.2 mm layers, 3–4 walls, 5 top and bottom layers, 20–30% infill. Print slowly around the hooks. Try without supports. The deck bridges the short socket openings and the clip lips overhang by about 1 mm. Inspect the slicer preview for complete clips. Check for strings, rough surfaces and first-layer spread before fitting. Keep support material out of sockets.
+## Cura profile for PLA
+
+[Download the Ender-3 V3 SE profile](cura/Ender-3-V3-SE-Icarus-PLA-0.20.curaprofile) or use the copy in the `cura` folder of the [print package](Icarus-1554E2GYCL.zip). On GitHub, open the profile and click **Download raw file**. Keep the `.curaprofile` extension.
+
+1. In UltiMaker Cura, select **Creality Ender-3 V3 SE**, **0.4 mm Nozzle** and **Generic PLA** (1.75 mm). The profile uses the printer's existing start and end G-code.
+2. Open **Preferences → Configure Cura → Profiles → Import**. Choose the `.curaprofile` file and activate **Icarus - Ender-3 V3 SE - PLA - 0.20 mm**. Check that existing overrides have not changed the settings below.
+3. Slice the two gauges first, flat as supplied at 100%. In **Preview**, check all four clip lips and pegs. Try the gauge with the unpowered board before printing the full deck. Ease the PLA clips apart gently and stop if they whiten or crack.
+
+| Setting | Starting value |
+| --- | --- |
+| Nozzle and bed | 205 °C on the first layer, then 200 °C. Bed 60 °C throughout. Adjust to the spool's range. |
+| Layers and walls | 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top and 5 bottom layers |
+| Infill and adhesion | 25% gyroid, skirt, supports off |
+| Speeds | 15 mm/s first layer, 25 mm/s outer walls, 35 mm/s inner walls, 45 mm/s infill |
+| Cooling and travel | Fan off on layer 1, reaching 100% on layer 4. Retraction 0.8 mm at 40 mm/s. |
+
+The deck bridges the short socket openings and the clip lips overhang by about 1 mm. Bridge settings are enabled and small features print more slowly. Check for strings, rough surfaces and first-layer spread before fitting. If the box will sit in direct sun, check the PLA's heat resistance against the temperature inside the closed enclosure before field use.
+
+The profile targets [Cura 5.14.1](https://github.com/Ultimaker/Cura/releases/tag/5.14.1) and its [Ender-3 V3 SE definition](https://github.com/Ultimaker/Cura/blob/5.14.1/resources/definitions/creality_ender3v3se.def.json). All five models were test-sliced individually with CuraEngine 5.14.1 using the profile values and explicit settings for dependent defaults. Cura desktop import and physical printing remain untested.
 
 ## Fit in this order
 
