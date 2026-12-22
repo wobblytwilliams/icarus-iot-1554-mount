@@ -66,17 +66,29 @@ def check():
         xy=models[i][:,:,:2].reshape((-1,2))
         assert sh.contains_xy(inner,xy[:,0],xy[:,1]).all()
     assert groove.distance(rib_relief)>.9
-    assert (BOSS_D-BORE_D)/2>=1.3 and 5<=BORE_DEPTH<=SEAT-2
+    assert BORE_D in PILOTS and max(PILOTS)<2
+    assert (BOSS_D-2)/2>=2 and 5<=BORE_DEPTH<=SEAT-2
     assert 6-1.6 < BORE_DEPTH and 6-1.6-.5 >= 3.8
-    # Check the bore radius and closed floor directly on both STL meshes.
-    for model,base in ((models[1],1.8),(models[3],DECK)):
+    # Verify all four screw positions, including each optional deck.
+    strip=read('00_test_strip')
+    assert np.isclose(strip[:,:,2].max(),1.6)
+    for x,y in TEST_POS:
+        assert np.isclose(np.linalg.norm(strip[:,:,:2]-[x,y],axis=2).min(),1.3)
+    tests=[(read('00_pilot_gauge'),TEST_BASE,TEST_POS,PILOTS),
+           (models[1],1.8,HOLES,[BORE_D]*4),(models[3],DECK,HOLES,[BORE_D]*4)]
+    for diameter in PILOTS:
+        if diameter!=BORE_D:
+            tests.append((read(f'alternatives/04_deck_{diameter:.1f}mm'),DECK,HOLES,[diameter]*4))
+    for model,base,centres,diameters in tests:
         verts=model.reshape((-1,3))
-        for x,y in HOLES:
+        for (x,y),diameter in zip(centres,diameters):
             r=np.linalg.norm(verts[:,:2]-[x,y],axis=1)
-            bore=verts[(abs(r-BORE_D/2)<.001)&(verts[:,2]>base+.1)]
+            bore=verts[(abs(r-diameter/2)<.001)&(verts[:,2]>base+.1)]
             assert len(bore)>90
             assert np.isclose(bore[:,2].min(),base+SEAT-BORE_DEPTH)
             assert np.isclose(bore[:,2].max(),base+SEAT)
+            floor=model[np.isclose(model[:,:,2],base+SEAT-BORE_DEPTH).all(axis=1)]
+            assert any(Polygon(t[:,:2]).covers(Point(x,y)) for t in floor)
     assert box(CX-BOARD_HALF,CY-25.4,CX+BOARD_HALF,CY+25.4).distance(pads)>.7
     assert STOP-gate_y-gate_t/2>=62.5+.5 and BAY_HALF*2>=54.5+1 and CLEAR>=17.6+3
     assert (box(-27.25,SOUTH-1,27.25,STOP-.3)&walls).is_empty

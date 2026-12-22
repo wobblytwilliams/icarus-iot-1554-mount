@@ -18,7 +18,10 @@ BAY_HALF, STOP, CLEAR = 28.1, 27.5, 21.6
 FLOOR, DECK, LID_RISE = 2.4, 3.4, 17.0
 CX, CY = 4., -3.5
 PITCH_X, PITCH_Y = 17.78, 45.72
-SEAT, BOSS_D, BORE_D, BORE_DEPTH = 8., 6., 3.2, 5.6
+SEAT, BOSS_D, BORE_D, BORE_DEPTH = 8., 6., 1.7, 5.6
+PILOTS = (1.6,1.7,1.8,1.9)
+TEST_POS = [(x,3.) for x in (-18.,-6.,6.,18.)]
+TEST_BASE = 1.8
 BOARD_HALF = 22.85 / 2
 REG = [(s*34,t*5.5) for s in [-1,1] for t in [-1,1]]
 FEET = [(-25,22),(-25,-31),(35.5,12),(35.5,-12)]
@@ -57,7 +60,6 @@ plate = footprint - slot - sockets - groove
 pads = rr(*GPS,1.25) | rr(*LTE,1.25)
 stops = dots(FEET,3.0)
 seats = dots(HOLES,BOSS_D/2)
-bores = dots(HOLES,BORE_D/2)
 top_base = seats | stops | pads
 
 def parts(g):
@@ -113,17 +115,17 @@ def tray():
 def gate():
     yield from stack([(gate_t,rr(0,0,gate_w,CLEAR+2.9,1.2))])
 
-def board_mount(z):
-    # M2 x 4 brass inserts in solid-bottom posts. Identical gauge and deck.
-    yield from walls_mesh(seats,z,z+SEAT)
-    yield from cap(seats-bores,z+SEAT)
+def screw_posts(z,posts,bores):
+    # Blind pilots for M2 machine screws driven directly into the print.
+    yield from walls_mesh(posts,z,z+SEAT)
+    yield from cap(posts-bores,z+SEAT)
     yield from cap(bores,z+SEAT-BORE_DEPTH)
     for a,b,c in walls_mesh(bores,z+SEAT-BORE_DEPTH,z+SEAT):
         yield a,c,b
 
-def deck():
+def deck(diameter=BORE_D):
     yield from stack([(2.2,plate),(DECK,footprint-slot)],top_base)
-    yield from board_mount(DECK)
+    yield from screw_posts(DECK,seats,dots(HOLES,diameter/2))
     for p,h in [(stops,LID_RISE),(pads,.8)]:
         yield from walls_mesh(p,DECK,DECK+h)
         yield from cap(p,DECK+h)
@@ -132,7 +134,34 @@ def pcb_test():
     frame=rr(CX-14,CY-26.5,CX+14,CY+26.5,2)-rr(CX-5,CY-18,CX+5,CY+18,2)
     frame-=box(CX-5,CY-30,CX+5,CY-16)
     yield from stack([(1.8,frame)],seats)
-    yield from board_mount(1.8)
+    yield from screw_posts(1.8,seats,dots(HOLES,BORE_D/2))
+
+def pilot_labels():
+    # Raised seven-segment digits with strokes wide enough for a 0.4 mm nozzle.
+    segs = dict(a=(0,4.4,3.2,5.2), b=(2.4,2.2,3.2,4.8),
+                c=(2.4,.4,3.2,2.8), d=(0,0,3.2,.8), e=(0,.4,.8,2.8),
+                f=(0,2.2,.8,4.8), g=(0,2.2,3.2,3))
+    codes = {16:'acdefg',17:'abc',18:'abcdefg',19:'abcdfg'}
+    labels=[]
+    for (x,_),diam in zip(TEST_POS,PILOTS):
+        labels += [box(x-3.5,-6.5,x-2.7,-1.3),box(x-1.8,-6.5,x-.8,-5.5)]
+        for key in codes[round(diam*10)]:
+            l,b,r,t=segs[key]
+            labels.append(box(x+l,-6.5+b,x+r,-6.5+t))
+    return union(*labels)
+
+def pilot_gauge():
+    posts=dots(TEST_POS,BOSS_D/2)
+    holes=union(*(disk(x,y,v/2) for (x,y),v in zip(TEST_POS,PILOTS)))
+    labels=pilot_labels()
+    yield from stack([(TEST_BASE,rr(-24,-8,24,8,2))],posts|labels)
+    yield from screw_posts(TEST_BASE,posts,holes)
+    yield from walls_mesh(labels,TEST_BASE,TEST_BASE+.6)
+    yield from cap(labels,TEST_BASE+.6)
+
+def test_strip():
+    # This spacer stands in for the board so 6 mm screws cannot bottom out.
+    yield from stack([(1.6,rr(-23,-1,23,7,1.5)-dots(TEST_POS,1.3))])
 
 def gauge():
     rim=footprint-footprint.buffer(-2.4)
@@ -173,7 +202,7 @@ def stitch(tris):
         tris=new
     raise ValueError('Too many subdivisions')
 
-def export(name,mesh):
+def export(name,mesh,folder=OUT):
     tri=stitch(mesh)
     a=np.asarray(tri,dtype=np.float32)
     n=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
@@ -181,11 +210,18 @@ def export(name,mesh):
     assert lens.min()>1e-7
     vol=(n*a[:,0]).sum()/6
     assert vol>0
-    with (OUT/(name+'.stl')).open('wb') as f:
+    with (folder/(name+'.stl')).open('wb') as f:
         f.write(pack('<80sI',b'1554E2GYCL | mm | +Y north, USB south',len(a)))
         for t,normal in zip(a,n/lens[:,None]):
             f.write(pack('<12fH',*normal,*t.flat,0))
     print(name, len(a),'triangles', np.round(np.ptp(a,axis=(0,1)),3),round(float(vol/1000),2),'cm3')
 if __name__=='__main__':
+    export('00_pilot_gauge',pilot_gauge())
+    export('00_test_strip',test_strip())
     for name,fn in [('01_case_gauge',gauge),('02_pcb_gauge',pcb_test),('03_tray',tray),('04_deck',deck),('05_keeper',gate)]:
         export(name,fn())
+    options=OUT/'alternatives'
+    options.mkdir(exist_ok=True)
+    for diameter in PILOTS:
+        if diameter!=BORE_D:
+            export(f'04_deck_{diameter:.1f}mm',deck(diameter),options)
