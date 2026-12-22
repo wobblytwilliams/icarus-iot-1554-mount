@@ -47,7 +47,7 @@ def read(name):
 def check():
     models=[read(f'{i:02d}') for i in range(1,6)]
     # Verify lid-side features are separate and sit fully on the deck.
-    for a,b in combinations([stops,pads,roots,seats],2):
+    for a,b in combinations([stops,pads,seats],2):
         assert a.distance(b)>.4
     assert (footprint-slot).covers(top_base)
     assert walls.covers(sockets)
@@ -55,21 +55,35 @@ def check():
     assert 1.9 < 2.2 < DECK
     assert 1.2+2.2>2.9>2.2
     assert gate_y-gate_t/2>SOUTH
-    # Box estimate uses the narrow central shoulder of the Hammond panel.
-    inner = box(-30.875,-38.735,30.875,38.735)|box(-39.205,-19.355,39.205,19.355)
-    assert inner.covers(footprint)
-    assert 39.455-NORTH>=10
+    # Conservative straight portions of the STEP section 10.1 mm above
+    # the floor. Check the south ribs and rounded exterior corners too.
+    inner=(rr(-32.08,-41.58,32.08,41.58,2.58) |
+           rr(-41.58,-22.08,41.58,22.08,2.58))
+    inner-=box(-2.13,-42,2.13,-39.58)
+    assert inner.covers(footprint.buffer(.35))
+    assert NORTH==29.1 and 39.455-NORTH>=10
     for i in [0,2,3]:
         xy=models[i][:,:,:2].reshape((-1,2))
         assert sh.contains_xy(inner,xy[:,0],xy[:,1]).all()
+    assert groove.distance(rib_relief)>.9
+    assert (BOSS_D-BORE_D)/2>=1.3 and 5<=BORE_DEPTH<=SEAT-2
+    assert 6-1.6 < BORE_DEPTH and 6-1.6-.5 >= 3.8
+    # Check the bore radius and closed floor directly on both STL meshes.
+    for model,base in ((models[1],1.8),(models[3],DECK)):
+        verts=model.reshape((-1,3))
+        for x,y in HOLES:
+            r=np.linalg.norm(verts[:,:2]-[x,y],axis=1)
+            bore=verts[(abs(r-BORE_D/2)<.001)&(verts[:,2]>base+.1)]
+            assert len(bore)>90
+            assert np.isclose(bore[:,2].min(),base+SEAT-BORE_DEPTH)
+            assert np.isclose(bore[:,2].max(),base+SEAT)
+    assert box(CX-BOARD_HALF,CY-25.4,CX+BOARD_HALF,CY+25.4).distance(pads)>.7
     assert STOP-gate_y-gate_t/2>=62.5+.5 and BAY_HALF*2>=54.5+1 and CLEAR>=17.6+3
     assert (box(-27.25,SOUTH-1,27.25,STOP-.3)&walls).is_empty
     assert slot.covers(box(-20,-38,-10,-30)) and groove.distance(slot)>4
     assert np.isclose(models[4][:,:,1].max(),CLEAR+2.9)
     assert np.isclose(models[3][:,:,2].max(),DECK+LID_RISE)
     assert LID_RISE-SEAT-1.6>7 and LID_RISE-.8>16
-    assert LATCH_GAP-.2>1.6
     print('Nominal bay',BAY_HALF*2,STOP-gate_y-gate_t/2,CLEAR)
     print('Assembly height',FLOOR+CLEAR+DECK+LID_RISE,'mm')
 if __name__=='__main__': check()
-

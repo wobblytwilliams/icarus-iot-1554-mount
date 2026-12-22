@@ -12,18 +12,19 @@ from shapely.geometry.polygon import orient
 OUT = Path(__file__).resolve().parent / 'print'
 OUT.mkdir(exist_ok=True)
 # Parameters shared by the gauges and the real parts.
-WING, BODY, SOUTH, NORTH = 38.6, 30.1, -38.35, 29.1
+WING, BODY, SOUTH, NORTH = 41.15, 31.55, -41.1, 29.1
+SHOULDER = 21.6
 BAY_HALF, STOP, CLEAR = 28.1, 27.5, 21.6
 FLOOR, DECK, LID_RISE = 2.4, 3.4, 17.0
 CX, CY = 4., -3.5
 PITCH_X, PITCH_Y = 17.78, 45.72
-PIN_D, SEAT, LATCH_GAP = 2.0, 8., 1.95
+SEAT, BOSS_D, BORE_D, BORE_DEPTH = 8., 6., 3.2, 5.6
 BOARD_HALF = 22.85 / 2
 REG = [(s*34,t*5.5) for s in [-1,1] for t in [-1,1]]
-FEET = [(-25,22),(-25,-31),(34,12),(34,-12)]
+FEET = [(-25,22),(-25,-31),(35.5,12),(35.5,-12)]
 HOLES = [(CX+s*PITCH_X/2,CY+t*PITCH_Y/2) for s in [-1,1] for t in [-1,1]]
-GPS = (-35.5,-13.5,-8.5,13.5)
-LTE = (17.95,-35,29.95,25)
+GPS = (-38.,-14.,-10.,14.)
+LTE = (16.3,-35.,31.3,25.)
 SIGNS = (-1,1)
 def union(*parts):
     return sh.union_all(parts)
@@ -34,9 +35,12 @@ def disk(x,y,r):
 def dots(pos,r):
     return union(*(disk(x,y,r) for x,y in pos))
 
-body = rr(-BODY,SOUTH,BODY,NORTH,1.7)
-wings = rr(-WING,-18.2,WING,18.2,3)
-footprint = body | wings
+body = rr(-BODY,SOUTH,BODY,NORTH,2.2)
+wings = rr(-WING,-SHOULDER,WING,SHOULDER,2.1)
+# Recess for the pair of moulded USB-end ribs. Keep the battery stop
+# independent of this extension so the pack still has its original pocket.
+rib_relief = rr(-3.3,SOUTH-2,3.3,-38.7,.7)
+footprint = (body | wings) - rib_relief
 slot = rr(-21.5,SOUTH-5,-9,-27.8,2.4)
 # Open at the USB end. Round the rail noses to protect the wrapper.
 walls = footprint - box(-BAY_HALF,SOUTH-1,BAY_HALF,STOP)
@@ -45,26 +49,16 @@ for side in SIGNS:
     walls -= (box(x if side==1 else x-0.8,SOUTH,x+0.8 if side==1 else x,SOUTH+.8)
               - disk(x+side*.8,SOUTH+.8,.8))
 sockets = dots(REG,1.95)
-gate_x, gate_y = 8., SOUTH+1.9
+gate_x, gate_y = 8., -36.45
 gate_w, gate_t = 22., 1.4
 groove = box(gate_x-gate_w/2-.3,gate_y-gate_t/2-.25,
              gate_x+gate_w/2+.3,gate_y+gate_t/2+.25)
 plate = footprint - slot - sockets - groove
 pads = rr(*GPS,1.25) | rr(*LTE,1.25)
 stops = dots(FEET,3.0)
-seats = dots(HOLES,2.25)
-# The spring arms bend outwards in X. Hook profiles are extruded along Y.
-def hooks():
-    for s in SIGNS:
-        for t in SIGNS:
-            edge = CX + s*BOARD_HALF
-            inner = edge+s*.35
-            outer = inner+s*1.25
-            nose = edge-s*.68
-            y = CY + t*21.0
-            yield inner,outer,nose,y-1.8,y+1.8
-roots = union(*(box(min(i,o),a,max(i,o),b) for i,o,n,a,b in hooks()))
-top_base = seats | stops | roots | pads
+seats = dots(HOLES,BOSS_D/2)
+bores = dots(HOLES,BORE_D/2)
+top_base = seats | stops | pads
 
 def parts(g):
     for p in sh.get_parts(g):
@@ -119,28 +113,13 @@ def tray():
 def gate():
     yield from stack([(gate_t,rr(0,0,gate_w,CLEAR+2.9,1.2))])
 
-def clips(base):
-    for i,o,n,a,b in hooks():
-        # Bridge a 1.03 mm lip, then chamfer the entry face.
-        stages = [(0,i,o),(SEAT+LATCH_GAP-.2,i,o),
-                  (SEAT+LATCH_GAP,n,o),(SEAT+LATCH_GAP+.55,n,o),
-                  (SEAT+LATCH_GAP+2.1,i,o)]
-        prev=None
-        for dz,x1,x2 in stages:
-            ring=[(x,y,base+dz) for x,y in [(x1,a),(x2,a),(x2,b),(x1,b)]]
-            if x2<x1: ring.reverse()
-            if prev: yield from strip(prev,ring)
-            prev=ring
-        yield ring[0],ring[1],ring[2]
-        yield ring[0],ring[2],ring[3]
-
 def board_mount(z):
-    yield from clips(z)
-    pins=dots(HOLES,PIN_D/2)
-    for tri in stack([(SEAT,seats),(SEAT+2.2,pins)],pins):
-        if any(pt[2]>0 for pt in tri):
-            yield tuple((x,y,h+z) for x,y,h in tri)
-    yield from taper(HOLES,z+SEAT+2.2,PIN_D/2,PIN_D/2-.35,.4)
+    # M2 x 4 brass inserts in solid-bottom posts. Identical gauge and deck.
+    yield from walls_mesh(seats,z,z+SEAT)
+    yield from cap(seats-bores,z+SEAT)
+    yield from cap(bores,z+SEAT-BORE_DEPTH)
+    for a,b,c in walls_mesh(bores,z+SEAT-BORE_DEPTH,z+SEAT):
+        yield a,c,b
 
 def deck():
     yield from stack([(2.2,plate),(DECK,footprint-slot)],top_base)
@@ -150,9 +129,9 @@ def deck():
         yield from cap(p,DECK+h)
 
 def pcb_test():
-    frame=rr(CX-14,CY-26.5,CX+14,CY+26.5,2)-rr(CX-6,CY-19,CX+6,CY+19,2)
-    frame-=box(CX-6,CY-30,CX+6,CY-16)
-    yield from stack([(1.8,frame)],seats|roots)
+    frame=rr(CX-14,CY-26.5,CX+14,CY+26.5,2)-rr(CX-5,CY-18,CX+5,CY+18,2)
+    frame-=box(CX-5,CY-30,CX+5,CY-16)
+    yield from stack([(1.8,frame)],seats)
     yield from board_mount(1.8)
 
 def gauge():
@@ -161,7 +140,7 @@ def gauge():
     rim |= Polygon([(-5,NORTH-1),(5,NORTH-1),(0,NORTH-8)])
     rim -= Polygon([(-1.5,NORTH-4),(1.5,NORTH-4),(0,NORTH-2)])
     for s in SIGNS:
-        rim |= box(min(s*30,s*37),-16,max(s*30,s*37),16)
+        rim |= box(min(s*31,s*40),-10,max(s*31,s*40),10)
     yield from stack([(1.6,rim-sockets)])
 
 def point(v):
@@ -210,7 +189,3 @@ def export(name,mesh):
 if __name__=='__main__':
     for name,fn in [('01_case_gauge',gauge),('02_pcb_gauge',pcb_test),('03_tray',tray),('04_deck',deck),('05_keeper',gate)]:
         export(name,fn())
-
-
-
-

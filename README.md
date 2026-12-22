@@ -1,68 +1,66 @@
 # Icarus tracker insert · Hammond 1554E2GYCL
 
-**Fit prototype, revision 1.** All dimensions are in millimetres. The meshes have been checked digitally. Physical fit, clip durability, cable clearances, RF performance and enclosure sealing remain untested.
+**Revision 2** uses four M2 machine screws and a wider tray to reduce movement. Print the gauges first, then replace the tray and deck together. The battery keeper from revision 1 still fits. All dimensions are in millimetres.
 
-![Exploded view of the insert and lid-side layout](assembly.png)
+![Assembly and component layout](assembly.png)
 
 ## What to print
 
-Use the files in `print/` at 100% in millimetres. Print one of each in its supplied orientation. Start with the two small gauges. They can be discarded after fitting.
-
 | File | Use |
 | --- | --- |
-| 01_case_gauge.stl | Test the stepped outline, fit past the M8 hardware and alignment with the tray pins. The small triangular hole goes north. |
-| 02_pcb_gauge.stl | Check four locating pegs, seats and edge clips with the actual bare board. The open end faces the USB port. |
-| 03_tray.stl | Base with smooth floor, open south end and four tapered registration pins. |
-| 04_deck.stl | Top plate with blind sockets underneath, cable notch, PCB clips, antenna pads and four tall lid stops. |
-| 05_keeper.stl | Removable end stop. Print flat and stand it upright with its 22 mm side across the slot. |
+| [01 Case gauge](print/01_case_gauge.stl) | Check the outline at the intended tray depth. The triangular hole faces the M8 nuts. |
+| [02 PCB gauge](print/02_pcb_gauge.stl) | Test the four screw bosses, hole fit and board clearances. USB faces the open end. |
+| [03 Tray](print/03_tray.stl) | Slide the battery in from the USB end. The two wings locate the tray in the side recesses. |
+| [04 Deck](print/04_deck.stl) | Carries the board and antennas. Four tall stops take the lid load. |
+| [05 Keeper](print/05_keeper.stl) | Print flat. Stand the 22 mm edge across the groove to retain the pack. |
+
+## Enclosure fit
+
+![Two tray outlines over a section through the Hammond base](fit.png)
+
+The [Hammond drawing](https://www.hammfg.com/pdf/1554E.pdf) gives a 90 × 90 outside footprint, 77 × 77 lid screw spacing and 60.5 closed height. Several 1554E versions share these dimensions. Check the case label to identify the exact [1554E2GYCL variant](https://www.hammfg.com/part/1554E2GYCL).
+
+The [1554E2GYCL STEP](https://ftp.automationdirect.com/support/drawings/3d/step/1554E2GYCL.STEP) and [1554E2GY STEP](https://ftp.automationdirect.com/support/drawings/3d/step/1554E2GY.STEP) downloads were identical. Both identify 1554E2GY in the header. The base and lid were sectioned separately, excluding the optional steel mounting panel. The added bolts and nuts are absent from the STEP model.
+
+The new footprint measures 82.3 across the wings, 63.1 across the ends and 70.2 north to south. Wings span 43.2 along Y. The M8 edge remains at Y = +29.1. At the nominal tray bottom, 10.1 above the case floor, the CAD gives 0.43 clearance on each side and about 0.48 at each shoulder and the USB wall. A 6.6-wide central notch clears the pair of ribs. The cavity widens towards the lid. The installed foam height, moulding and print tolerances will affect actual play.
+
+## Board hardware
+
+- Four **M2 × 6 mm machine screws** measured under the head. Use compact pan heads around 4 mm across. Check clearance by the SIM holder.
+- Four **ruthex RX-M2x4 heat-set inserts**, plus spares for the gauge. The [insert datasheet](https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf) specifies a 3.2 bore and 1.3 minimum wall. Check dimensions before substituting another insert.
+- Thin insulating washers if required. Check for electrical clearance above and below the board.
+- Double-sided insulating tape for both antennas and soft foam for the case floor.
+
+Each 6 mm boss has a 3.2 mm blind bore, 5.6 deep, with 1.4 wall and 2.4 of solid post above the deck at the bottom. A 6 mm screw through a 1.6 board reaches 4.4 into the post, or 3.9 with a 0.5 washer. Keep the original 17.78 × 45.72 hole spacing and 8 mm seat height. Verify clearance for components on the underside of the board against the larger bosses.
 
 ## Cura profile for PLA
 
-[Download the Ender-3 V3 SE profile](cura/Ender-3-V3-SE-Icarus-PLA-0.20.curaprofile) or use the copy in the `cura` folder of the [print package](Icarus-1554E2GYCL.zip). On GitHub, open the profile and click **Download raw file**. Keep the `.curaprofile` extension.
+[Download the Ender-3 V3 SE profile](cura/Ender-3-V3-SE-Icarus-PLA-0.20.curaprofile) or extract it from the [print package](Icarus-1554E2GYCL-R2.zip). On GitHub choose **Download raw file** and keep the `.curaprofile` extension.
 
-1. In UltiMaker Cura, select **Creality Ender-3 V3 SE**, **0.4 mm Nozzle** and **Generic PLA** (1.75 mm). The profile uses the printer's existing start and end G-code.
-2. Open **Preferences → Configure Cura → Profiles → Import**. Choose the `.curaprofile` file and activate **Icarus - Ender-3 V3 SE - PLA - 0.20 mm**. Check that existing overrides have not changed the settings below.
-3. Slice the two gauges first, flat as supplied at 100%. In **Preview**, check all four clip lips and pegs. Try the gauge with the unpowered board before printing the full deck. Ease the PLA clips apart gently and stop if they whiten or crack.
+1. In UltiMaker Cura, choose **Creality Ender-3 V3 SE**, **0.4 mm Nozzle** and **Generic PLA** (1.75 mm). Keep the printer's own start and end G-code.
+2. Open **Preferences → Configure Cura → Profiles → Import**. Choose the profile and activate **Icarus - Ender-3 V3 SE - PLA - 0.20 mm**.
+3. Print flat as supplied at 100%. Check that the blind holes are open at the top and that the sockets underneath the deck are clear. Remove strings and first-layer spread before fitting.
 
 | Setting | Starting value |
 | --- | --- |
-| Nozzle and bed | 205 °C on the first layer, then 200 °C. Bed 60 °C throughout. Adjust to the spool's range. |
-| Layers and walls | 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top and 5 bottom layers |
+| Nozzle and bed | 205 °C first layer, then 200 °C. Bed 60 °C throughout. Adjust for your spool. |
+| Layers and walls | 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top and bottom layers |
 | Infill and adhesion | 25% gyroid, skirt, supports off |
 | Speeds | 15 mm/s first layer, 25 mm/s outer walls, 35 mm/s inner walls, 45 mm/s infill |
-| Cooling and travel | Fan off on layer 1, reaching 100% on layer 4. Retraction 0.8 mm at 40 mm/s. |
+| Cooling and travel | Fan off on layer 1, 100% on layer 4. Retraction 0.8 mm at 40 mm/s. |
 
-The deck bridges the short socket openings and the clip lips overhang by about 1 mm. Bridge settings are enabled and small features print more slowly. Check for strings, rough surfaces and first-layer spread before fitting. If the box will sit in direct sun, check the PLA's heat resistance against the temperature inside the closed enclosure before field use.
+All five models were test-sliced individually with [CuraEngine 5.14.1](https://github.com/Ultimaker/Cura/releases/tag/5.14.1) using the profile values and explicit settings for dependent defaults. Desktop import and physical testing of revision 2 remain outstanding.
 
-The profile targets [Cura 5.14.1](https://github.com/Ultimaker/Cura/releases/tag/5.14.1) and its [Ender-3 V3 SE definition](https://github.com/Ultimaker/Cura/blob/5.14.1/resources/definitions/creality_ender3v3se.def.json). All five models were test-sliced individually with CuraEngine 5.14.1 using the profile values and explicit settings for dependent defaults. Cura desktop import and physical printing remain untested.
+## Assembly
 
-## Fit in this order
+1. **Check the case gauge.** Slide it straight past the nuts to roughly 10 mm above the flat floor, clear of the low mounting bosses. The full-width cutback faces the nuts. Check that the two ribs enter the small USB-end notch. Do not force it. Avoid scaling the whole design because that would change the board hole pattern.
+2. **Fit the inserts on the bench.** Try a spare insert on the PCB gauge first. Check the printed bore and trial the board unpowered. With the deck removed and the battery and electronics well away, use a heat-set tip to seat all four inserts straight and flush. Let them cool. Confirm that all four bosses sit flat against the board without contacting components or bridging exposed conductors.
+3. **Trial the empty frame.** Fit the keeper in the lower groove, then seat the deck on the four registration pins and keeper. The screws hold the board to the deck. The foam and lid retain the deck on the tray. Lift by the tray whenever the lid is open.
+4. **Check the battery.** The bay remains 56.2 wide × 63.25 usable length × 21.6 high. [VCELL](https://www.vcellpower-battery.com/3.7v/3-7v-6000mah-585460-3p-lithium-polymer-battery.html) lists 54.5 × 62.5 × 17.6 while [Zaitronics](https://zaitronics.com.au/products/3-7v-6000mah-lipo-battery-lithium-polymer-585460-3p) lists 40 × 60 × 17.4. Measure the wrapped pack, seams and lead exit. Smooth all contact surfaces. Allow the pack maker's expansion clearance. Avoid squeezing or bending the pouch. Use a dummy pack for initial checks and soft side guides if required. See [VARTA pouch handling guidance](https://www.varta-ag.com/fileadmin/varta_storage/downloads/products/power/cellpac-blox/Technical_Handbook_CellPac_BLOX_Rev.2.0.pdf#page=27).
+5. **Load from the USB end.** Lift off the deck, slide the battery in with leads trailing on the left, then fit the keeper. Bring the lead through the 12.5-wide open notch as the deck is lowered. Check the keeper engages both grooves and clears the wire. Leave slack at the pack exit.
+6. **Mount the board and antennas.** Place the [Icarus](https://docs.actinius.com/icarus/datasheet/) USB end south. Start all screws by hand, then snug them diagonally without bending the board. Tape the active GPS patch face up on the 28 × 28 left pad and the LTE strip on the 15 × 60 right pad. Check actual sizes, cable bends and antenna supplier clearances before sticking them down. The illustration uses 25 × 25 GPS and 14 × 58 LTE examples. Allow less than 16.2 total height above the pads and 7.4 above a 1.6 board. Check polarity before connecting power. The case has no external USB opening.
+7. **Test before field use.** The assembly is 44.4 tall. The nominal 54.5 interior leaves 10.1 for compressed foam over the flat floor. Keep foam clear of bosses and the seal. The four round stops should just touch the lid. Confirm wires, hardware, antennas, board and battery carry no lid load. Never use lid screws to pull it shut against resistance. Shake-test with a dummy pack on the bench and inspect for movement, abrasion and loose fasteners. If needed, use thin compliant strips on the outside of the tray wings. Check PLA stability at expected enclosure temperatures before use on an animal. Retention under vibration, RF performance and sealing are unverified.
 
-1. **Identify the sides.** The box is square externally. Align the two wide wings with the side recesses. The two nuts must face the short end of the gauge with the triangular hole. The long end faces south, towards USB. Push the gauge straight down past the hardware, keeping both wings centred. It should pass easily with no twisting. The gauge checks the outside outline only. Inspect any hardware extending over its hollow centre.
-2. **Check the board while unpowered.** Line the holes up with the four pegs on the PCB gauge. Ease the side clips out slightly, then lower the board onto all four seats. The pegs locate the board and the hooks retain its edges. Check the hooks clear the solder pads, headers, battery connector and other parts. Release the hooks before lifting. Stop if anything binds, the board flexes or a clip cracks. If the far holes differ, adjust the model before printing the deck.
-3. **Trial the empty assembly.** Check the keeper, four registration pins and matching sockets. The deck lifts off vertically. The enclosure lid and foam hold it down in service. With the lid removed, keep the assembly level and lift by the tray. Confirm the gasket closes normally with the empty assembly and foam in place. Check movement in both axes. If necessary, use thin soft strips on the outside of the wings to control play, keeping the insertion path clear.
-4. **Check the pack.** Measure the wrapped pack including seams and protection electronics. Test the slide path with a plain dummy first. Smooth the notch, keeper, rails and floor. The pouch must move freely with room for its leads and the pack maker's expansion allowance. Do not force, bend or squeeze the pouch. If it is too small to stay in place, use a correctly sized tray or soft side guides. Do not use a swollen or damaged pack.
-5. **Load from the south.** Lift the deck, slide the battery in with leads trailing at the south-west corner, then seat the keeper in the floor groove. Lower the deck over the registration pins and keeper while bringing the wire through the notch to the left of USB. The open notch lets the plug stay above the deck. Check slack and strain relief. If the wire exits behind the keeper, reposition the keeper in the source or revise the route before use. Keep the lead clear of the pouch edge, clips and lid.
-6. **Install the board and antennas.** Fit the board as on the gauge, then attach the antennas on the raised lands with suitable insulating adhesive. The active GPS patch faces the clear lid. Leave the clips accessible. Allow gentle cable bends and follow the antenna supplier's clearance and ground-plane instructions. Verify connector compatibility and polarity before connecting the battery. The USB port faces the south wall. There is no case cutout or allowance for a full USB plug inside the closed box.
-7. **Close gently.** Put soft foam under the solid tray floor, clear of bosses and the seal. Lower the assembly squarely past the nuts. The four round posts should just touch the lid. Check that wires, USB, antennas, board and battery carry no lid load. Never use lid screws to pull the lid down against resistance. Check the pack cannot shift or suffer abrasion before field use.
+## Regenerate
 
-## Fit assumptions and limits
-
-| Feature | Design basis |
-| --- | --- |
-| Stepped footprint | 77.2 across the wings, 60.2 across the ends, 67.45 north to south. The wings span 36.4 along Y. Derived from the panel dimensions, with a simplified shoulder profile. |
-| M8 wall | Full-width relief through the entire stack. North edge sits 29.1 from the case centre. Allow about 10.35 from a centred 78.91 opening or 12.36 from an 82.91 opening. Aim for **9 mm or less total inward projection** including washer, nut and exposed bolt. Measure actual hardware and verify with the gauge. This assumes bolts through the north sidewall. |
-| Battery bay | 56.2 wide × 63.25 usable length to the centred keeper position × 21.6 high. Nominal pack 54.5 × 62.5 × 17.6, leaving 1.7 total in width, 0.75 in length and 4.0 in height. The 12.5-wide wire notch is open on the south edge. A different pack or protruding lead exit can change the fit. |
-| Icarus | 22.85 × 50.8 outline. Assumed 1.6 board thickness, 17.78 × 45.72 hole centres and nominal 2.54 holes. Peg diameter 2.0, board underside 8 above deck. There is 7.4 from a 1.6 board's top surface to the lid plane. Allow clearance for actual components on both sides. |
-| Antennas | Flat adhesive lands for GPS 27 × 27 and LTE 12 × 60 with rounded corners. The illustration shows 25 × 25 and 10 × 58 examples. Allow less than 16.2 total height above either land including adhesive and cables. Placement is provisional. |
-| Lid and foam | Frame 44.4 tall. Nominal 54.5 interior leaves 10.1 over the flat floor for compressed foam. Measure locally because ribs, bosses and lid features can reduce this. Select foam by trial with an empty tray. |
-
-## Sources
-
-- [Hammond part page](https://www.hammfg.com/part/1554E2GYCL), [1554E drawing covering the clear lid](https://www.hammfg.com/pdf/1554E.pdf) and [1554EPL panel detail](https://cdn.automationdirect.com/static/drawings/2d/1554epl.pdf) give the internal envelope and reference panel. The exact mould draft and installed hardware have not been modelled.
-- [Actinius Icarus datasheet](https://docs.actinius.com/icarus/datasheet/) gives the outline, Feather compatibility and active GPS requirement. Hole pattern inferred from the [Feather specification](https://learn.adafruit.com/adafruit-feather/feather-specification) and [reference PCB drawing, p. 44](https://www.mouser.com/datasheet/2/737/adafruit-feather-m0-adalogger-844940.pdf#page=44).
-- [VCELL VP585460-3P](https://www.vcellpower-battery.com/3.7v/3-7v-6000mah-585460-3p-lithium-polymer-battery.html) gives maximum dimensions including PCM. [Zaitronics 585460-3P](https://zaitronics.com.au/products/3-7v-6000mah-lipo-battery-lithium-polymer-585460-3p) instead lists 40 × 60 × 17.4. Confirm the supplied battery. See also [VARTA pouch handling guidance](https://www.varta-ag.com/fileadmin/varta_storage/downloads/products/power/cellpac-blox/Technical_Handbook_CellPac_BLOX_Rev.2.0.pdf#page=27).
-
-## Edit or regenerate
-
-Use Python 3.10 or newer with NumPy and Shapely 2.1 or newer. Edit the parameters near the top of `holder.py`. X increases to the right and +Y points towards the M8 wall. Run `python holder.py` followed by `python check.py`. The checks read back the five binary files, verify connected shells, edge winding, vertex links and positive volume, and check selected nominal clearances. They do not simulate printed tolerances, loads or deformation. Recheck dimensions and interference after changes. The optional `python preview.py` uses Pillow and the Windows Segoe UI fonts to refresh the illustrated view with example components.
+With Python 3.10+, NumPy and Shapely 2.1+, edit the parameters in `holder.py`, run `python holder.py`, then `python check.py`. The checks read back all five STLs, verify manifold edges, vertex links, volume, screw bores and selected clearances against a simplified case section. The optional `python preview.py` uses Pillow and Windows Segoe UI fonts for the assembly illustration. The fit diagram records the nominal revision 2 comparison and does not update automatically.

@@ -67,35 +67,37 @@ chip=rr(-2,0,10,15,1)
 usb=rr(CX-4,CY-26.5,CX+4,CY-20,.5)
 top=[(deck_a+[0,0,Z],deck_col),(flat(board,D+SEAT,1.6),pcb_col),
      (flat(chip,D+SEAT+1.6,2),(196,210,218)),(flat(usb,D+SEAT+1.6,3),(202,213,220)),
-     (flat(rr(-34.5,-12.5,-9.5,12.5,1),D+.8,6),(244,194,106)),
-     (flat(rr(18.95,-34,28.95,24,1),D+.8,.5),(51,67,86))]
+     (flat(rr(-36.5,-12.5,-11.5,12.5,1),D+.8,6),(244,194,106)),
+     (flat(rr(16.8,-34,30.8,24,1),D+.8,.5),(51,67,86))]
+# Illustrative M2 heads with cross-drive marks
+cross = union(*(box(x-1.2,y-.2,x+1.2,y+.2) | box(x-.2,y-1.2,x+.2,y+1.2) for x,y in HOLES))
+top += [(flat(dots(HOLES,2.0),D+SEAT+1.6,1.5),(218,228,230)),
+        (flat(cross,D+SEAT+3.1,.05),(49,72,84))]
 rect(0,0,W,132,ink,0)
 label(48,23,'Icarus tracker insert',44,'white',True)
-label(50,85,'Hammond 1554E2GYCL    /    Fit prototype    /    Dimensions in mm',21,'#c7d9e3')
+label(50,85,'Hammond 1554E2GYCL    /    Revision 2   /   M2 screws    /    Dimensions in mm',21,'#c7d9e3')
 label(1510,48,'TRAY   +   KEEPER   +   DECK',22,'#a5e4db',True,'ra')
 rect(38,161,746,843,'white')
 rect(808,161,714,843,'white')
 label(72,190,'01    Load from the USB end',29,teal,True)
 label(72,240,'Exploded view  /  Top deck lifted for clarity',21,muted)
-render(412,596,728,640,base+[(battery,pouch_col),(deck_a+[0,0,45],deck_col)],-31,30,6.1,(0,-4,33))
+render(412,592,728,636,base+[(battery,pouch_col),(deck_a+[0,0,45],deck_col)],-31,30,5.9,(0,-4,33))
 label(72,931,'Orange keeper seats in both grooves.',21,ink,True)
 label(72,963,'Bring the leads up through the open deck notch.',20,muted)
-label(843,190,'02    Fit the board and antennas',29,teal,True)
-label(843,240,'Lid view  /  Example component envelopes',21,muted)
-scale=7.85
-render(1165,602,688,560,top,0,90,scale,(0,-4.625,0))
+label(843,190,'02    Secure the board with four M2 screws',29,teal,True)
+label(843,240,'Lid view  /  Adhesive antenna pads on both sides',21,muted)
+scale=7.35
+render(1165,602,688,560,top,0,90,scale,(0,-6.0,0))
 def xy(x,y):
-    return 1165+x*scale,602-(y+4.625)*scale
+    return 1165+x*scale,602-(y+6.0)*scale
 label(1165,281,'NORTH    /    M8 WALL',19,muted,True,'ma')
 line([(957,316),(1373,316)],'#e3a343',3)
-for x,y,s,c in [(-22,0,'GPS',ink),(4,-9,'PCB','white'),(23.95,-5,'LTE','white')]:
+for x,y,s,c in [(-24,0,'GPS',ink),(4,-9,'PCB','white'),(23.95,-5,'LTE','white')]:
     label(*xy(x,y),s,20,c,True,'mm')
-label(1196,876,'USB',18,teal,True,'ma')
-p=xy(-16,-32)
+label(1196,788,'USB',18,ink,True,'ma')
+p=xy(-16,-35)
 line([(914,824),(974,824),p],'#ad521e',2)
 label(887,824,'Lead',18,'#ad521e',True,'ms')
-label(843,931,'GPS pad   27 × 27           LTE pad   12 × 60',21,ink,True)
+label(843,931,'GPS pad   28 x 28           LTE pad   15 x 60',21,ink,True)
 label(843,963,'Keep all components below the four round lid stops.',20,muted)
 canvas.resize((W,H),Image.Resampling.LANCZOS).save(OUT.parent/'assembly.png')
-
-
