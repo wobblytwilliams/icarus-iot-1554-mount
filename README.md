@@ -52,6 +52,10 @@ Each 6 mm boss has a blind pilot 5.6 deep, leaving 2.4 of solid post above the d
 
 ## Cura profile for PLA
 
+**If the base corners lift**, use the [Tray Brim profile](cura/Ender-3-V3-SE-Icarus-PLA-0.20-Tray-Brim.curaprofile) for `03_tray.stl`. Import it separately and activate **Icarus - Ender-3 V3 SE - PLA - Tray Brim 0.20 mm**. This optional profile was added after the R3 ZIP. Keep the standard profile for the deck, gauges and keeper.
+
+The tray variant adds an 8 mm outside brim with zero gap, widens the first layer to 115%, slows the brim and first layer to 12 mm/s and ramps cooling to full on layer 8. Temperatures stay unchanged. First check that the plate is clean, seated and out of direct draughts. Watch for an even first layer with joined lines. Once cool, trim the brim flush around the wings and USB-end notch before checking the fit.
+
 [Download the Ender-3 V3 SE profile](cura/Ender-3-V3-SE-Icarus-PLA-0.20.curaprofile) or extract it from the [print package](Icarus-1554E2GYCL-R3.zip). On GitHub choose **Download raw file** and keep the `.curaprofile` extension.
 
 1. In UltiMaker Cura, choose **Creality Ender-3 V3 SE**, **0.4 mm Nozzle** and **Generic PLA** (1.75 mm). Keep the printer's own start and end G-code.
